@@ -9,8 +9,10 @@
 const SONS = [
   // Exemplos com arquivo (tire as barras do começo quando tiver o áudio):
   { nome: "Entrada",  tecla: "1", arquivo: "sons/entrada.mp4" },
-  { nome: "feira Mangaio",  tecla: "2", arquivo: "sons/feiramangaio.mp4" },
-  { nome: "Perdão",  tecla: "3", arquivo: "sons/perdao.mp4" },
+  { nome: "Feira de Mangaio",  tecla: "2", arquivo: "sons/feiramangaio.mp4" },
+  { nome: "Perda de Chico",  tecla: "3", arquivo: "sons/perdadechico.mp4" },
+  { nome: "Sinos",  tecla: "4", arquivo: "sons/sinos.mp4" },
+  { nome: "Final",  tecla: "5", arquivo: "sons/final.mp4" },
 ];
 
 const DURACAO_FADE = 2500; // milissegundos para o "sumir suave"
