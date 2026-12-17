@@ -7,15 +7,15 @@
             arquivo (seu áudio)  OU  tipo (som de exemplo).
    ============================================================ */
 const SONS = [
-  // Exemplos com arquivo (tire as barras do começo quando tiver o áudio):
-  { nome: "Entrada",  tecla: "1", arquivo: "sons/entrada.mp4" },
-  { nome: "Feira de Mangaio",  tecla: "2", arquivo: "sons/feiramangaio.mp4" },
-  { nome: "Perda de Chico",  tecla: "3", arquivo: "sons/perdadechico.mp4" },
-  { nome: "Sinos",  tecla: "4", arquivo: "sons/sinos.mp4" },
-  { nome: "Final",  tecla: "5", arquivo: "sons/final.mp4" },
+  { nome: "Entrada",          tecla: "1", arquivo: "sons/entrada.mp4" },
+  { nome: "Feira de Mangaio", tecla: "2", arquivo: "sons/feiramangaio.mp4" },
+  { nome: "Perda de Chico",   tecla: "3", arquivo: "sons/perdadechico.mp4" },
+  { nome: "Sinos",            tecla: "4", arquivo: "sons/sinos.mp4" },
+  { nome: "Final",            tecla: "5", arquivo: "sons/final.mp4" },
 ];
 
-const DURACAO_FADE = 2500; // milissegundos para o "sumir suave"
+const DURACAO_FADE_OUT = 2500; // milissegundos para o "sumir suave"
+const DURACAO_FADE_IN  = 2500; // milissegundos para o "aparecer suave"
 
 /* ============================================================
    2) SONS DE EXEMPLO (sintetizados, só para testar a mesa)
@@ -87,7 +87,12 @@ function criarCanal(def){
   caixa.className = "canal";
   caixa.innerHTML = `
     <button class="play"><span></span><kbd></kbd></button>
-    <div class="linha"><span>Vol</span><input type="range" min="0" max="1" step="0.01" value="1"><button class="btn">Parar</button></div>
+    <div class="linha">
+      <span>Vol</span>
+      <input type="range" min="0" max="1" step="0.01" value="1">
+      <button class="btn fadein">Fade in</button>
+      <button class="btn parar-canal">Parar</button>
+    </div>
     <div class="status"></div>`;
   caixa.querySelector(".play span").textContent = def.nome + (def.loop ? " ↻" : "");
   caixa.querySelector("kbd").textContent = def.tecla;
@@ -95,9 +100,13 @@ function criarCanal(def){
   s.caixa = caixa;
   s.status = caixa.querySelector(".status");
 
-  caixa.querySelector(".play").addEventListener("click", e => { cliqueNoSom(s); e.currentTarget.blur(); });
+  caixa.querySelector(".play").addEventListener("click", e => {
+    if (e.shiftKey) aparecerSuave(s); else cliqueNoSom(s);
+    e.currentTarget.blur();
+  });
   caixa.querySelector("input").addEventListener("input", e => { s.vol = +e.target.value; aplicar(s); });
-  caixa.querySelector(".linha .btn").addEventListener("click", e => { parar(s); e.currentTarget.blur(); });
+  caixa.querySelector(".fadein").addEventListener("click", e => { aparecerSuave(s); e.currentTarget.blur(); });
+  caixa.querySelector(".parar-canal").addEventListener("click", e => { parar(s); e.currentTarget.blur(); });
 
   document.getElementById("grade").appendChild(caixa);
   return s;
@@ -119,26 +128,31 @@ function cliqueNoSom(s){
   if (s.def.loop && s.ativo) parar(s); else tocar(s);
 }
 
-function tocar(s){
+// multInicial: 1 = volume cheio (normal), 0 = começa mudo (usado pelo fade in)
+function tocar(s, multInicial = 1){
   parar(s);
-  s.mult = 1;
+  s.mult = multInicial;
   s.status.textContent = ""; s.status.classList.remove("erro");
 
   if (s.def.arquivo){
     s.el = new Audio(s.def.arquivo);
     s.el.loop = !!s.def.loop;
+    s.el.volume = 0;   // garante que nada soa antes do volume ser aplicado
     s.el.onended = () => parar(s);
     s.el.onerror = () => {
       s.status.textContent = "Arquivo não encontrado: " + s.def.arquivo;
       s.status.classList.add("erro");
       parar(s);
     };
+    aplicar(s);
     s.el.play().catch(() => {});
   } else {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
     s.ganho = ctx.createGain();
+    s.ganho.gain.value = 0;
     s.ganho.connect(ctx.destination);
+    aplicar(s);
     s.sint = SINTESE[s.def.tipo](ctx, s.ganho);
     if (s.sint.dur) s.tFim = setTimeout(() => parar(s), s.sint.dur);
   }
@@ -154,12 +168,32 @@ function parar(s){
   marcar(s, false);
 }
 
+function aparecerSuave(s){
+  clearInterval(s.tFade);
+  if (!s.ativo) tocar(s, 0);   // começa mudo; se já toca, sobe do volume atual
+
+  const inicio = s.mult;
+  const t0 = performance.now();
+
+  s.tFade = setInterval(() => {
+    const p = (performance.now() - t0) / DURACAO_FADE_IN;
+    if (p >= 1){
+      s.mult = 1;
+      aplicar(s);
+      clearInterval(s.tFade);
+    } else {
+      s.mult = inicio + (1 - inicio) * p;
+      aplicar(s);
+    }
+  }, 50);
+}
+
 function sumirSuave(s){
   if (!s.ativo) return;
   clearInterval(s.tFade);
   const inicio = s.mult, t0 = performance.now();
   s.tFade = setInterval(() => {
-    const p = (performance.now() - t0) / DURACAO_FADE;
+    const p = (performance.now() - t0) / DURACAO_FADE_OUT;
     if (p >= 1) parar(s);
     else { s.mult = inicio * (1 - p); aplicar(s); }
   }, 50);
@@ -170,11 +204,17 @@ document.getElementById("mestre").addEventListener("input", e => { mestre = +e.t
 document.getElementById("btnParar").addEventListener("click", e => { canais.forEach(parar); e.currentTarget.blur(); });
 document.getElementById("btnFade").addEventListener("click", e => { canais.forEach(sumirSuave); e.currentTarget.blur(); });
 
-/* Teclado */
+/* Teclado: tecla = tocar | Shift + tecla = tocar com fade in */
 document.addEventListener("keydown", e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Escape"){ canais.forEach(parar); return; }
   if (e.key === " "){ e.preventDefault(); canais.forEach(sumirSuave); return; }
-  const s = canais.find(c => c.def.tecla.toLowerCase() === e.key.toLowerCase());
-  if (s){ e.preventDefault(); cliqueNoSom(s); }
+
+  // e.code não muda com o Shift ("Digit1" continua "Digit1"; e.key viraria "!")
+  const tecla = e.code.replace(/^(Digit|Key|Numpad)/, "").toLowerCase();
+  const s = canais.find(c => c.def.tecla.toLowerCase() === tecla);
+  if (s){
+    e.preventDefault();
+    if (e.shiftKey) aparecerSuave(s); else cliqueNoSom(s);
+  }
 });
