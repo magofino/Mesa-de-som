@@ -1,25 +1,170 @@
+/* ============================================================
+   MESA DE SOM — estilos
+   Seções: 1 Variáveis · 2 Base · 3 Cabeçalho · 4 Botões
+           5 Canais · 6 Estados e acessibilidade · 7 Responsividade
+   ============================================================ */
+
+/* ---------- 1) Variáveis (ajuste o tema aqui) ---------- */
 :root{
-    --fundo:#16181d; --painel:#20232b; --borda:#343845; --texto:#e8e6e1;
-    --suave:#9a9ca8; --lamp:#ffb347; --parar:#c0504d;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;padding:20px;background:var(--fundo);color:var(--texto);font-family:Georgia,"Times New Roman",serif}
-  header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:22px}
-  h1{margin:0;font-size:1.5rem;font-weight:normal}
-  .geral{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:system-ui,sans-serif;font-size:.9rem}
-  button{font:inherit;color:inherit;cursor:pointer}
-  .btn{background:var(--painel);border:1px solid var(--borda);border-radius:6px;padding:10px 14px}
-  .btn:hover{border-color:var(--lamp)}
-  .btn.parar{border-color:var(--parar)}
-  :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
-  #grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-  .canal{background:var(--painel);border:2px solid var(--borda);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:10px}
-  .canal.tocando{border-color:var(--lamp);box-shadow:0 0 16px #ffb34744}
-  .play{background:#2a2e38;border:0;border-radius:4px;padding:24px 12px;font-size:1.15rem;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .play:hover{background:#343947}
-  kbd{background:var(--lamp);color:#1b1b1b;border-radius:3px;padding:2px 9px;font:700 1rem system-ui,sans-serif}
-  .linha{display:flex;gap:8px;align-items:center;font:.85rem system-ui,sans-serif;color:var(--suave)}
-  .linha input{flex:1}
-  .status{font:.8rem system-ui,sans-serif;color:var(--suave);min-height:1em}
-  .status.erro{color:var(--parar)}
-  @media (prefers-reduced-motion:no-preference){.canal{transition:border-color .15s,box-shadow .15s}}
+  /* cores */
+  --fundo:#16181d;
+  --painel:#20232b;
+  --botao:#2a2e38;
+  --botao-hover:#343947;
+  --borda:#343845;
+  --texto:#e8e6e1;
+  --suave:#9a9ca8;
+  --lamp:#ffb347;
+  --lamp-brilho:rgba(255,179,71,.27);
+  --parar:#c0504d;
+
+  /* espaçamento e forma */
+  --espaco:14px;
+  --raio:6px;
+  --toque:44px;           /* altura mínima confortável para toque */
+
+  /* tipografia */
+  --fonte-titulo:Arial,Helvetica,sans-serif;
+  --fonte-ui:system-ui,sans-serif;
+}
+
+/* ---------- 2) Base ---------- */
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  background:var(--fundo);
+  color:var(--texto);
+  font-family:var(--fonte-titulo);
+}
+
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- 3) Cabeçalho ---------- */
+header{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
+}
+
+h1{margin:0;font-size:1.5rem;font-weight:normal}
+
+.geral{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  font:.9rem var(--fonte-ui);
+}
+
+/* ---------- 4) Botões ---------- */
+.btn{
+  background:var(--painel);
+  border:1px solid var(--borda);
+  border-radius:var(--raio);
+  padding:10px 14px;
+  min-height:var(--toque);
+}
+.btn:hover{border-color:var(--lamp)}
+.btn.parar{border-color:var(--parar)}
+
+/* ---------- 5) Canais ---------- */
+#grade{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));
+  gap:var(--espaco);
+}
+
+.canal{
+  background:var(--painel);
+  border:2px solid var(--borda);
+  border-radius:var(--raio);
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+/* botão grande de tocar */
+.play{
+  background:var(--botao);
+  border:0;
+  border-radius:4px;
+  padding:24px 12px;
+  font-size:1.15rem;
+  text-align:left;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.play:hover{background:var(--botao-hover)}
+
+/* etiqueta da tecla de atalho */
+kbd{
+  background:var(--lamp);
+  color:#1b1b1b;
+  border-radius:3px;
+  padding:2px 9px;
+  font:700 1rem var(--fonte-ui);
+}
+
+/* linha do volume */
+.linha{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font:.85rem var(--fonte-ui);
+  color:var(--suave);
+}
+.linha input{flex:1;min-width:0}   /* min-width:0 evita estourar o canal */
+
+/* botões Fade in / Parar do canal */
+.acoes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.acoes .btn{padding:10px 8px}
+.acoes .parar-canal:hover{border-color:var(--parar)}
+
+/* mensagem de status / erro */
+.status{
+  font:.8rem var(--fonte-ui);
+  color:var(--suave);
+  min-height:1em;
+}
+.status.erro{color:var(--parar)}
+
+/* ---------- 6) Estados e acessibilidade ---------- */
+.canal.tocando{
+  border-color:var(--lamp);
+  box-shadow:0 0 16px var(--lamp-brilho);
+}
+
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+@media (prefers-reduced-motion:no-preference){
+  .canal{transition:border-color .15s,box-shadow .15s}
+}
+
+/* ---------- 7) Responsividade ---------- */
+/* Tablet e telas menores */
+@media (max-width:768px){
+  body{padding:14px}
+  header{flex-direction:column;align-items:stretch}
+  .geral{flex-direction:column;align-items:stretch}
+  .geral label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .geral input[type="range"]{flex:1}
+  .geral .btn{width:100%}
+}
+
+/* Celular */
+@media (max-width:480px){
+  h1{font-size:1.3rem}
+  .play{padding:20px 12px}
+}
