@@ -3,21 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesa de Som</title>
+<meta name="description" content="Mesa de som web para sonoplastia de teatro: dispare sons por clique ou atalho de teclado, com fade in, fade out e controle de volume.">
+<meta name="theme-color" content="#16181d">
+<meta name="color-scheme" content="dark">
+<title>Mesa de Som — Sonoplastia para Teatro</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <header>
   <h1>Mesa de Som</h1>
-  <div class="geral">
-    <label>Volume geral <input id="mestre" type="range" min="0" max="1" step="0.01" value="1"></label>
-    <button class="btn" id="btnFade">Sumir suave (Espaço)</button>
-    <button class="btn parar" id="btnParar">Parar tudo (Esc)</button>
+
+  <div class="geral" role="group" aria-label="Controles gerais">
+    <label for="mestre">Volume geral
+      <input id="mestre" type="range" min="0" max="1" step="0.01" value="1">
+    </label>
+    <button class="btn" id="btnFade" type="button">Sumir suave (Espaço)</button>
+    <button class="btn parar" id="btnParar" type="button">Parar tudo (Esc)</button>
   </div>
 </header>
 
-<main id="grade"></main>
+<noscript>
+  <p class="aviso">Esta mesa de som precisa de JavaScript para funcionar. Ative-o no navegador e recarregue a página.</p>
+</noscript>
+
+<main id="grade" aria-label="Canais de som"></main>
+
+<section class="ajuda" aria-labelledby="titulo-ajuda">
+  <details>
+    <summary id="titulo-ajuda">Como usar</summary>
+    <ul>
+      <li><kbd>1</kbd> a <kbd>9</kbd> (ou a tecla indicada em cada canal): toca o som.</li>
+      <li><kbd>Shift</kbd> + tecla: toca com fade in (entrada suave).</li>
+      <li><kbd>Espaço</kbd>: fade out em todos os sons que estão tocando.</li>
+      <li><kbd>Esc</kbd>: para tudo imediatamente.</li>
+      <li>Sons marcados com ↻ ficam em loop: aperte de novo para parar.</li>
+      <li>Cada canal tem o seu volume, além do volume geral.</li>
+    </ul>
+  </details>
+</section>
+
+<footer>
+  <p>
+    Mesa de Som · feita para a sonoplastia de uma peça de teatro ·
+    <a href="https://github.com/magofino/mesa-de-som" target="_blank" rel="noopener">código no GitHub</a>
+  </p>
+</footer>
 
 <script src="js/main.js"></script>
 </body>

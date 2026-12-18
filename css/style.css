@@ -152,6 +152,37 @@ kbd{
   .canal{transition:border-color .15s,box-shadow .15s}
 }
 
+/* ---------- Ajuda, aviso e rodapé ---------- */
+.geral label{display:flex;align-items:center;gap:8px}
+
+.aviso{
+  background:var(--painel);
+  border:1px solid var(--parar);
+  border-radius:var(--raio);
+  padding:12px;
+  font:.9rem var(--fonte-ui);
+}
+
+.ajuda{
+  margin-top:24px;
+  background:var(--painel);
+  border:1px solid var(--borda);
+  border-radius:var(--raio);
+  padding:4px 14px;
+  font:.9rem var(--fonte-ui);
+}
+.ajuda summary{cursor:pointer;padding:10px 0;min-height:var(--toque)}
+.ajuda ul{margin:0 0 12px;padding-left:20px;color:var(--suave);line-height:1.8}
+.ajuda kbd{font-size:.8rem;padding:1px 7px}
+
+footer{
+  margin-top:24px;
+  text-align:center;
+  font:.8rem var(--fonte-ui);
+  color:var(--suave);
+}
+footer a{color:var(--lamp)}
+
 /* ---------- 7) Responsividade ---------- */
 /* Tablet e telas menores */
 @media (max-width:768px){
