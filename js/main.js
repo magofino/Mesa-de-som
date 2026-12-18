@@ -1,19 +1,3 @@
-/* ============================================================
-   1) SUA LISTA DE SONS — é aqui que você adiciona os seus.
-   Para usar um arquivo, coloque-o na pasta "sons" ao lado deste
-   arquivo e use  arquivo: "sons/nome.mp3".
-   Campos:  nome, tecla (uma letra ou número, única),
-            loop: true (repete até você parar),
-            arquivo (seu áudio)  OU  tipo (som de exemplo).
-   ============================================================ */
-const SONS = [
-  { nome: "Entrada",          tecla: "1", arquivo: "sons/entrada.mp4" },
-  { nome: "Feira de Mangaio", tecla: "2", arquivo: "sons/feiramangaio.mp4" },
-  { nome: "Perda de Chico",   tecla: "3", arquivo: "sons/perdadechico.mp4" },
-  { nome: "Sinos",            tecla: "4", arquivo: "sons/sinos.mp4" },
-  { nome: "Final",            tecla: "5", arquivo: "sons/final.mp4" },
-];
-
 const DURACAO_FADE_OUT = 2500; // milissegundos para o "sumir suave"
 const DURACAO_FADE_IN  = 2500; // milissegundos para o "aparecer suave"
 
@@ -71,6 +55,25 @@ const SINTESE = {
       o.connect(g).connect(f); o.start(); oscs.push(o);
     });
     return { dur: null, parar: () => oscs.forEach(o => o.stop()) };
+  },
+    chuva(c, saida){
+    const n = ruido(c, 2), f = c.createBiquadFilter(), g = c.createGain();
+    n.loop = true;
+    f.type = "highpass"; f.frequency.value = 1200;
+    g.gain.value = 0.35;
+    n.connect(f).connect(g).connect(saida); n.start();
+    return { dur: null, parar: () => n.stop() };
+  },
+  vento(c, saida){
+    const n = ruido(c, 2), f = c.createBiquadFilter(), g = c.createGain();
+    const lfo = c.createOscillator(), lfoG = c.createGain();
+    n.loop = true;
+    f.type = "bandpass"; f.frequency.value = 450; f.Q.value = 0.8;
+    g.gain.value = 0.45;
+    lfo.frequency.value = 0.15; lfoG.gain.value = 0.3;   // o volume sobe e desce devagar
+    lfo.connect(lfoG).connect(g.gain);
+    n.connect(f).connect(g).connect(saida); n.start(); lfo.start();
+    return { dur: null, parar: () => { n.stop(); lfo.stop(); } };
   },
 };
 
