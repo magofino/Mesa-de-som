@@ -2,7 +2,6 @@
 
 Uma aplicação web que simula uma mesa de som digital, permitindo reproduzir e controlar diferentes efeitos sonoros e arquivos de áudio diretamente pelo navegador.
 
-**[▶ Testar a demonstração](https://magofino.github.io/mesa-de-som/)**
 
 ## Sobre o projeto
 
