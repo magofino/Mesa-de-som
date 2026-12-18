@@ -85,11 +85,13 @@ function criarCanal(def){
 
   const caixa = document.createElement("div");
   caixa.className = "canal";
-  caixa.innerHTML = `
+    caixa.innerHTML = `
     <button class="play"><span></span><kbd></kbd></button>
     <div class="linha">
       <span>Vol</span>
       <input type="range" min="0" max="1" step="0.01" value="1">
+    </div>
+    <div class="acoes">
       <button class="btn fadein">Fade in</button>
       <button class="btn parar-canal">Parar</button>
     </div>
